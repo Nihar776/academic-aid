@@ -1,23 +1,39 @@
-# Pages to watch. Edit freely - no code changes needed.
-#   include_regex / exclude_regex : filter document links (matched on url + title + section heading)
-#   relevant_regex                : links matching this get a star and the PDF is attached in Telegram
-#   follow_pages_regex            : also open linked sub-pages matching this and collect their documents
-#   detect_replaced_files         : alert when a PDF is replaced under the same URL (default true)
+# DBATU Watcher Configuration (v2.0)
+#
+# Config keys per page:
+#   name                  : Display name for the section in Discord/Telegram alerts
+#   url                   : Page URL to scrape
+#   include_regex         : Only include links matching this regex (tested against url + title + section)
+#   exclude_regex         : Filter out noise matching this regex
+#   relevant_regex        : Links matching this get a ⭐ star and PDFs are attached directly in Discord/Telegram
+#   follow_pages_regex    : Recursively follow subpages matching this regex and collect their documents
+#   max_subpages          : Maximum number of followed subpages (default: 15)
+#   detect_replaced_files : Alert when a PDF/document is replaced under the exact same URL (default: true)
+
 pages:
+  - name: "Students' Notice Board"
+    url: "https://dbatu.ac.in/students-notice-board/"
+    follow_pages_regex: "(?i)(time[-_ ]?tables?|timetable|examination|exam-form|notice|circular)"
+    relevant_regex: "(?i)(computer|cse|b[-_ ]?tech|time[-_ ]?table|exam|academic|calendar|circular)"
+    max_subpages: 10
+
+  - name: "Examination Section"
+    url: "https://dbatu.ac.in/exam-section1/"
+    follow_pages_regex: "(?i)(time[-_ ]?tables?|timetable|examination|regular-supplementary)"
+    relevant_regex: "(?i)(computer|cse|b[-_ ]?tech|time[-_ ]?table|exam)"
+    max_subpages: 10
+
   - name: "Exam Time Tables (Winter 2026)"
     url: "https://dbatu.ac.in/winter-2026-examination-time-tables/"
-    # SBMPCE is an affiliated college, so the "Combined" timetable PDFs are the ones that apply.
-    # Change the semester digits to match yours (3 = Sem III, 4 = Sem IV ...).
-    relevant_regex: "(?i)DBATU_Time_Table_Sem_(3|4)_"
+    # Matches Semester III and IV, Computer Engineering, or Combined / Affiliated institute timetables
+    relevant_regex: "(?i)(DBATU_Time_Table_Sem_(3|4)_|computer|11245|combined)"
 
   - name: "Academic Calendar"
     url: "https://dbatu.ac.in/academic-calendar/"
     exclude_regex: "(?i)pharm|architect"
-    relevant_regex: "(?i)engg|engineering"
+    relevant_regex: "(?i)engg|engineering|ug courses"
 
   - name: "Syllabus"
     url: "https://dbatu.ac.in/syllabus-2/"
-    # Layout not verified yet - run `python watcher.py --dry-run` and check what it finds.
-    # If the page only links to per-branch sub-pages, uncomment:
-    # follow_pages_regex: "(?i)syllabus"
+    follow_pages_regex: "(?i)syllabus"
     relevant_regex: "(?i)computer|comp[-_ ]?sci|cse"

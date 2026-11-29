@@ -1,0 +1,221 @@
+[
+  {
+    "trace_id": "trc_20261129_164604_edc8",
+    "timestamp_ist": "2026-11-29 16:46:04 IST",
+    "duration_seconds": 12.58,
+    "status": "SUCCESS",
+    "total_pages": 5,
+    "total_items_discovered": 803,
+    "total_new_items": 803,
+    "total_replaced_items": 0,
+    "errors": [],
+    "page_traces": [
+      {
+        "page_name": "Students' Notice Board",
+        "url": "https://dbatu.ac.in/students-notice-board/",
+        "status_code": 200,
+        "latency_ms": 346.7458000086481,
+        "response_bytes": 366922,
+        "items_scraped": 128,
+        "new_items": 128,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Examination Section",
+        "url": "https://dbatu.ac.in/exam-section1/",
+        "status_code": 200,
+        "latency_ms": 38.674299998092465,
+        "response_bytes": 425509,
+        "items_scraped": 343,
+        "new_items": 343,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Exam Time Tables (Winter 2026)",
+        "url": "https://dbatu.ac.in/winter-2026-examination-time-tables/",
+        "status_code": 200,
+        "latency_ms": 31.699300001491793,
+        "response_bytes": 298887,
+        "items_scraped": 65,
+        "new_items": 65,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Academic Calendar",
+        "url": "https://dbatu.ac.in/academic-calendar/",
+        "status_code": 200,
+        "latency_ms": 47.63200000161305,
+        "response_bytes": 334587,
+        "items_scraped": 36,
+        "new_items": 36,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Syllabus",
+        "url": "https://dbatu.ac.in/syllabus-2/",
+        "status_code": 200,
+        "latency_ms": 39.75909999280702,
+        "response_bytes": 274094,
+        "items_scraped": 231,
+        "new_items": 231,
+        "replaced_items": 0,
+        "subpages_followed": 2,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "trace_id": "trc_20261129_164424_291e",
+    "timestamp_ist": "2026-11-29 16:44:24 IST",
+    "duration_seconds": 12.72,
+    "status": "SUCCESS",
+    "total_pages": 5,
+    "total_items_discovered": 803,
+    "total_new_items": 803,
+    "total_replaced_items": 0,
+    "errors": [],
+    "page_traces": [
+      {
+        "page_name": "Students' Notice Board",
+        "url": "https://dbatu.ac.in/students-notice-board/",
+        "status_code": 200,
+        "latency_ms": 385.3506000014022,
+        "response_bytes": 366922,
+        "items_scraped": 128,
+        "new_items": 128,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Examination Section",
+        "url": "https://dbatu.ac.in/exam-section1/",
+        "status_code": 200,
+        "latency_ms": 39.48229999514297,
+        "response_bytes": 425509,
+        "items_scraped": 343,
+        "new_items": 343,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Exam Time Tables (Winter 2026)",
+        "url": "https://dbatu.ac.in/winter-2026-examination-time-tables/",
+        "status_code": 200,
+        "latency_ms": 37.350500002503395,
+        "response_bytes": 298887,
+        "items_scraped": 65,
+        "new_items": 65,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Academic Calendar",
+        "url": "https://dbatu.ac.in/academic-calendar/",
+        "status_code": 200,
+        "latency_ms": 40.505500001017936,
+        "response_bytes": 334587,
+        "items_scraped": 36,
+        "new_items": 36,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Syllabus",
+        "url": "https://dbatu.ac.in/syllabus-2/",
+        "status_code": 200,
+        "latency_ms": 34.6471999946516,
+        "response_bytes": 274094,
+        "items_scraped": 231,
+        "new_items": 231,
+        "replaced_items": 0,
+        "subpages_followed": 2,
+        "errors": []
+      }
+    ]
+  },
+  {
+    "trace_id": "trc_20261129_162713_60ac",
+    "timestamp_ist": "2026-11-29 16:27:13 IST",
+    "duration_seconds": 685.47,
+    "status": "SUCCESS",
+    "total_pages": 5,
+    "total_items_discovered": 803,
+    "total_new_items": 803,
+    "total_replaced_items": 0,
+    "errors": [],
+    "page_traces": [
+      {
+        "page_name": "Students' Notice Board",
+        "url": "https://dbatu.ac.in/students-notice-board/",
+        "status_code": 200,
+        "latency_ms": 466.9882000016514,
+        "response_bytes": 366922,
+        "items_scraped": 128,
+        "new_items": 128,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Examination Section",
+        "url": "https://dbatu.ac.in/exam-section1/",
+        "status_code": 200,
+        "latency_ms": 355.7835999963572,
+        "response_bytes": 425509,
+        "items_scraped": 343,
+        "new_items": 343,
+        "replaced_items": 0,
+        "subpages_followed": 10,
+        "errors": []
+      },
+      {
+        "page_name": "Exam Time Tables (Winter 2026)",
+        "url": "https://dbatu.ac.in/winter-2026-examination-time-tables/",
+        "status_code": 200,
+        "latency_ms": 365.0666000030469,
+        "response_bytes": 298887,
+        "items_scraped": 65,
+        "new_items": 65,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Academic Calendar",
+        "url": "https://dbatu.ac.in/academic-calendar/",
+        "status_code": 200,
+        "latency_ms": 390.31999999133404,
+        "response_bytes": 334587,
+        "items_scraped": 36,
+        "new_items": 36,
+        "replaced_items": 0,
+        "subpages_followed": 0,
+        "errors": []
+      },
+      {
+        "page_name": "Syllabus",
+        "url": "https://dbatu.ac.in/syllabus-2/",
+        "status_code": 200,
+        "latency_ms": 359.33639999711886,
+        "response_bytes": 274094,
+        "items_scraped": 231,
+        "new_items": 231,
+        "replaced_items": 0,
+        "subpages_followed": 2,
+        "errors": []
+      }
+    ]
+  }
+]

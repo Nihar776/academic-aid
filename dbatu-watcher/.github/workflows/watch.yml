@@ -1,12 +1,32 @@
-name: DBATU watcher
+name: DBATU Watcher
 
 on:
   schedule:
-    - cron: "30 2 * * *"   # 02:30 UTC = 08:00 IST, daily
-  workflow_dispatch:        # "Run workflow" button for manual runs
+    # 04:00, 08:00, 12:00, 16:00 UTC = 09:30, 13:30, 17:30, 21:30 IST (Mon-Sat university active hours)
+    - cron: "0 4,8,12,16 * * 1-6"
+    # Sunday weekly check at 06:00 UTC = 11:30 IST
+    - cron: "0 6 * * 0"
+
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry Run (test without altering state or sending alerts)"
+        required: false
+        type: boolean
+        default: false
+      trace:
+        description: "Verbose Tracing (output step-by-step diagnostic trace)"
+        required: false
+        type: boolean
+        default: false
+      test_discord:
+        description: "Test Discord Webhook presentation"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
-  contents: write           # needed to commit state/seen.json back
+  contents: write
 
 concurrency:
   group: dbatu-watcher
@@ -16,27 +36,46 @@ jobs:
   watch:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
 
-      - run: pip install -r requirements.txt
+      - name: Install dependencies
+        run: pip install -r requirements.txt
 
-      - name: Run watcher
-        run: python watcher.py
+      - name: Run DBATU Watcher
+        run: |
+          CMD_ARGS=""
+          if [ "${{ inputs.test_discord }}" = "true" ]; then
+            CMD_ARGS="--test-discord"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
+            CMD_ARGS="--dry-run"
+          fi
+          if [ "${{ inputs.trace }}" = "true" ]; then
+            CMD_ARGS="$CMD_ARGS --trace"
+          fi
+          python watcher.py $CMD_ARGS
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          DISCORD_MENTION: ${{ secrets.DISCORD_MENTION }}      # optional
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}  # optional
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}      # optional
+          DISCORD_MENTION: ${{ secrets.DISCORD_MENTION }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
-      - name: Commit updated state
+      - name: Commit updated state and trace history
+        if: ${{ inputs.dry_run != true && inputs.test_discord != true }}
         run: |
           git config user.name "dbatu-watcher[bot]"
           git config user.email "actions@users.noreply.github.com"
-          git add state/seen.json
-          git diff --cached --quiet || (git commit -m "chore: update watcher state" && git push)
+          git add state/seen.json state/trace_history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update watcher state & trace history [skip ci]"
+            git pull --rebase origin main || true
+            git push
+          fi

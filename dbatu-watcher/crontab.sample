@@ -1,0 +1,23 @@
+# DBATU Watcher Cronjob Schedule Samples
+#
+# To install on Linux / macOS:
+#   crontab -e
+# and paste one of the schedule options below (adjusting paths and environment vars).
+#
+# Set your webhook or telegram environment variables:
+# DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+# DISCORD_MENTION="@everyone"
+# TELEGRAM_BOT_TOKEN="123456:ABC..."
+# TELEGRAM_CHAT_ID="-100..."
+
+# Option A: Run 4 times a day during university hours (09:30, 13:30, 17:30, 21:30 IST)
+30 9,13,17,21 * * 1-6 cd /path/to/dbatu-watcher && /usr/bin/python3 watcher.py >> watcher.log 2>&1
+
+# Option B: Run every 2 hours between 8 AM and 10 PM IST
+0 8-22/2 * * * cd /path/to/dbatu-watcher && /usr/bin/python3 watcher.py >> watcher.log 2>&1
+
+# Option C: Run hourly
+0 * * * * cd /path/to/dbatu-watcher && /usr/bin/python3 watcher.py >> watcher.log 2>&1
+
+# Alternatively, run watcher as a background daemon (no crontab needed):
+#   python3 watcher.py --daemon --interval 60 &

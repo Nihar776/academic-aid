@@ -1,59 +1,163 @@
-# DBATU Watcher (Phase 1)
+# DBATU Watcher (v2.0)
 
-Checks DBATU pages daily (exam timetables, academic calendar, syllabus) and sends an
-alert to **Discord** (and/or Telegram) for new documents, plus silently replaced PDFs.
-Runs free on GitHub Actions.
+A university examination and document tracking system for **Dr. Babasaheb Ambedkar Technological University (DBATU)**.
 
-## Setup (about 10 minutes)
+Monitors university notice boards, examination sections, time tables, academic calendars, and syllabi. Automatically delivers **Discord Rich Embeds** (and/or Telegram alerts) for newly published notices, exam circulars, and revised/replaced timetable PDFs.
 
-1. **Discord webhook**
-   - Create a server (or use your class/committee one) and a channel like `#dbatu-alerts`.
-   - Channel settings (gear icon) -> Integrations -> Webhooks -> New Webhook -> **Copy Webhook URL**.
-   - Treat that URL like a password: anyone with it can post to your channel.
-   - *(Optional)* To ping people on real alerts, set `DISCORD_MENTION` to `@everyone`,
-     or a role like `<@&ROLE_ID>` (enable Developer Mode in Discord -> right-click the role -> Copy Role ID).
-2. **GitHub repo**
-   - Create a **private** repo and push this folder to it.
-   - Settings -> Secrets and variables -> Actions -> add `DISCORD_WEBHOOK_URL`
-     (and `DISCORD_MENTION` if you want pings).
-   - Settings -> Actions -> General -> Workflow permissions -> **Read and write**.
-3. **First run**: Actions tab -> "DBATU watcher" -> Run workflow.
-   It records a baseline silently and posts one "set up" message. After that, only changes alert you.
+---
 
-## Test locally first (recommended)
+## ✨ Features
 
-    pip install -r requirements.txt
-    python watcher.py --dry-run
+- **Resilient Web Scraping**:
+  - Robust content extraction that never breaks on WordPress / Elementor layout changes.
+  - Correctly parses `<details>` & `<summary>` accordions (e.g. branch-wise timetable panels) to extract exact department and semester names.
+  - Analyzes **Students' Notice Board** and **Examination Section** cards with published dates and status tags.
+  - Recursively follows subpages matching `follow_pages_regex` to discover nested timetable files.
+- **Presentable Discord Rich Embeds**:
+  - Color-coded borders based on alert type:
+    - 🟢 Emerald Green for new notices/documents.
+    - 🟣 Indigo / Purple for priority items matching your branch/semester filter.
+    - 🟠 Amber / Orange for revised or silently replaced PDFs.
+    - 🔴 Red for scraper health alerts.
+    - 🔵 Blue for baseline setup & diagnostics.
+  - Grouped fields by department, branch, or category.
+  - Clean hyperlinks, published dates, and relevance badges (`⭐`).
+  - Supports role/user pings (`DISCORD_MENTION`) placed outside the embed for seamless notifications.
+  - Direct PDF file attachments for priority alerts (under 8MB).
+- **Comprehensive Tracing & Diagnostics**:
+  - Every run generates a unique **Trace ID** (e.g., `trc_20261129_162713_60ac`).
+  - Measures per-page request latency (ms), HTTP response codes, and payload bytes.
+  - Persistent run history saved to `state/trace_history.json` (last 50 runs).
+  - CLI commands to view run history and live tracing logs.
+- **Flexible Scheduling**:
+  - **GitHub Actions**: 4 times daily during active university hours (`09:30, 13:30, 17:30, 21:30 IST`).
+  - **Built-in Daemon**: `python watcher.py --daemon --interval 60` for local servers or VPS.
+  - **System Cron**: Ready-to-use schedule in `crontab.sample`.
+  - **Windows Task Scheduler**: Scripts provided (`run_watcher.bat` and `run_watcher.ps1`).
 
-Shows how many document links each page yields, without alerting or saving anything.
-To test the Discord message itself, do a real run locally with the webhook set:
+---
 
-    export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
-    python watcher.py
+## 🚀 Quick Setup
 
-(Delete `state/seen.json` afterwards if you want the first GitHub run to start from a clean baseline.)
+### 1. Requirements
 
-## Channels
+Install Python 3.10+ dependencies:
 
-Any channel with credentials set is used; you can enable several.
+```bash
+pip install -r requirements.txt
+```
 
-| Channel | Env vars |
+### 2. Discord Webhook Setup
+
+1. Open your Discord server and navigate to your alerts channel (e.g., `#dbatu-alerts`).
+2. Go to **Channel Settings** ⚙️ ➔ **Integrations** ➔ **Webhooks** ➔ **New Webhook**.
+3. Name it "DBATU Watcher" and copy the **Webhook URL**.
+4. Set the environment variable:
+   - **Linux / macOS**:
+     ```bash
+     export DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+     export DISCORD_MENTION="@everyone"  # Optional: role or user ping
+     ```
+   - **Windows (PowerShell)**:
+     ```powershell
+     $env:DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..."
+     $env:DISCORD_MENTION="@everyone"
+     ```
+
+### 3. Verify Discord Presentation & Embeds
+
+Preview the rich embed styling right in your terminal:
+```bash
+python watcher.py --preview-discord
+```
+
+Send a live test card directly to your Discord channel:
+```bash
+python watcher.py --test-discord
+```
+
+---
+
+## 🛠️ CLI Reference
+
+| Command | Description |
 |---|---|
-| Discord | `DISCORD_WEBHOOK_URL`, optional `DISCORD_MENTION` |
-| Telegram | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` |
+| `python watcher.py` | Normal run: scrapes pages, compares state, and delivers alerts. |
+| `python watcher.py --dry-run` | Safe test run: fetches and parses without saving state or alerting. |
+| `python watcher.py --trace` (or `-v`) | Verbose mode: prints step-by-step HTTP timing, DOM parsing, and filter decisions. |
+| `python watcher.py --history` | Displays an ASCII table of recent execution traces and performance metrics. |
+| `python watcher.py --preview-discord` | Prints the rich embed format and raw JSON payload in terminal. |
+| `python watcher.py --test-discord` | Dispatches a live test card to your Discord webhook. |
+| `python watcher.py --daemon --interval 60` | Runs continuously in the background, checking every N minutes. |
 
-Discord attaches PDFs up to ~8 MB (larger ones are link-only).
+---
 
-## Config (`config.yaml`)
+## ⚙️ Configuration (`config.yaml`)
 
-- `relevant_regex` - matching docs get a star and the PDF itself is attached.
-- `include_regex` / `exclude_regex` - filter noise.
-- `follow_pages_regex` - also open linked sub-pages (use if the syllabus page links to per-branch pages).
+Edit `config.yaml` to specify which sections of DBATU to track:
 
-## Notes
+```yaml
+pages:
+  - name: "Students' Notice Board"
+    url: "https://dbatu.ac.in/students-notice-board/"
+    follow_pages_regex: "(?i)(time[-_ ]?tables?|timetable|examination|exam-form|notice|circular)"
+    relevant_regex: "(?i)(computer|cse|b[-_ ]?tech|time[-_ ]?table|exam|academic|calendar|circular)"
+    max_subpages: 10
 
-- State lives in `state/seen.json`, committed back by the workflow each run.
-- GitHub pauses scheduled workflows in repos with no activity for ~60 days. The daily state
-  commit usually keeps it alive; if alerts stop, re-enable it in the Actions tab.
-- Be polite: the script waits between requests. Don't lower `POLITE_DELAY` much.
-- Phase 2 (Drive upload) and the library module plug into `check_page()`.
+  - name: "Examination Section"
+    url: "https://dbatu.ac.in/exam-section1/"
+    follow_pages_regex: "(?i)(time[-_ ]?tables?|timetable|examination|regular-supplementary)"
+    relevant_regex: "(?i)(computer|cse|b[-_ ]?tech|time[-_ ]?table|exam)"
+    max_subpages: 10
+
+  - name: "Exam Time Tables (Winter 2026)"
+    url: "https://dbatu.ac.in/winter-2026-examination-time-tables/"
+    relevant_regex: "(?i)(DBATU_Time_Table_Sem_(3|4)_|computer|11245|combined)"
+
+  - name: "Academic Calendar"
+    url: "https://dbatu.ac.in/academic-calendar/"
+    exclude_regex: "(?i)pharm|architect"
+    relevant_regex: "(?i)engg|engineering|ug courses"
+
+  - name: "Syllabus"
+    url: "https://dbatu.ac.in/syllabus-2/"
+    follow_pages_regex: "(?i)syllabus"
+    relevant_regex: "(?i)computer|comp[-_ ]?sci|cse"
+```
+
+### Config Options:
+- `relevant_regex`: Documents matching this receive priority ⭐ indicators and are uploaded directly to Discord as file attachments.
+- `include_regex` / `exclude_regex`: Noise filters tested on URL, title, and section.
+- `follow_pages_regex`: Automatically follows subpages (e.g. notices linking to timetable tables) and harvests their PDFs.
+- `detect_replaced_files`: Compares remote file signatures (`Last-Modified`, `Content-Length`, `ETag`) to catch revised PDFs published under the same link.
+
+---
+
+## ⏰ Cronjob & Automation
+
+### 1. GitHub Actions (Free Cloud Cron)
+The workflow in `.github/workflows/watch.yml` runs automatically:
+- **Monday – Saturday**: 09:30, 13:30, 17:30, 21:30 IST (`0 4,8,12,16 * * 1-6` UTC).
+- **Sunday**: 11:30 IST (`0 6 * * 0` UTC).
+- Supports manual execution via **Run workflow** with options for `dry_run`, `trace`, or `test_discord`.
+- Automatically commits updated state (`state/seen.json`) and audit logs (`state/trace_history.json`).
+
+### 2. Linux / VPS Cron
+See `crontab.sample` for schedule presets:
+```bash
+# Example: 4 times daily
+30 9,13,17,21 * * 1-6 cd /opt/dbatu-watcher && python3 watcher.py >> watcher.log 2>&1
+```
+
+### 3. Windows Task Scheduler
+Use the included `run_watcher.bat` or `run_watcher.ps1` in Windows Task Scheduler:
+1. Open Task Scheduler ➔ **Create Basic Task**.
+2. Trigger: Daily or recurring.
+3. Action: Start a program ➔ browse to `run_watcher.bat`.
+
+---
+
+## 🔍 State & Tracing
+
+- `state/seen.json`: Keeps a record of previously discovered URLs, signatures, and timestamps to avoid redundant notifications.
+- `state/trace_history.json`: Stores diagnostic metrics for the last 50 runs. Run `python watcher.py --history` to view.
