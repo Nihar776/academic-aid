@@ -1,0 +1,14 @@
+
+since_year: 2025
+output_dir: J:\My Drive\Nihar.notesAndPYPs.Helping_Hands\SEM-03\6.OOP\OOP.PYPs
+branches:
+  - "Computer Engineering"
+  - "Computer Science and Engineering"
+
+subjects:
+  - name: OOP
+    search: Object Oriented Programming
+    keywords: ["Object Oriented Programming"]
+    exclude: ["C++", "introduction"]
+    sem: 3
+    codes: []
